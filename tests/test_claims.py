@@ -1,4 +1,4 @@
-"""Jede Zahl aus dem README wird hier nachgerechnet (DEMO-PLAYBOOK §4). Aufzählung, Ungarische Methode und feste Instanzerzeugung sind deterministisch;
+"""Jede Zahl aus dem README wird hier nachgerechnet (DEMO-PLAYBOOK §4). Aufzählung, Zuordnungslöser und feste Instanzerzeugung sind deterministisch;
 die HiGHS-Zeilen sind Messwerte der benutzten Version (Voreinstellungen)."""
 
 from pathlib import Path
@@ -95,14 +95,14 @@ def test_solver_claims(solvers):
     g = lambda name, case: solvers[name][case]
     k9 = [g(n, (8, 9)) for n in ev.SOLVER_COMPARISONS]
     assert [x["plans"] for x in k9] == [7, 7, 8, 7, 7] and [x["sum_b"] for x in k9] == [7, 7, 8, 7, 7]
-    assert [g("Ungarisch|HiGHS", (n, 9))["plans"] for n in (10, 12)] == [9, 11]
-    assert [g("Ungarisch|Ungarisch, Zeilen vertauscht", (n, 9))["plans"] for n in (10, 12)] == [7, 13]
+    assert [g("Jonker-Volgenant|HiGHS", (n, 9))["plans"] for n in (10, 12)] == [9, 11]
+    assert [g("Jonker-Volgenant|Jonker-Volgenant, Zeilen vertauscht", (n, 9))["plans"] for n in (10, 12)] == [7, 13]
     assert [g("HiGHS|HiGHS, Zeilen vertauscht", (n, 9))["plans"] for n in (10, 12)] == [7, 9]
-    assert (g("Ungarisch|HiGHS", (8, 3))["plans"], g("Ungarisch|HiGHS", (8, 99))["plans"]) == (17, 1)
-    assert (g("Ungarisch|Ungarisch, Zeilen vertauscht", (8, 3))["plans"], g("Ungarisch|Ungarisch, Zeilen vertauscht", (8, 99))["plans"]) == (16, 0)
-    for text in ("Aufzählung gegen Ungarisch **7**, Aufzählung gegen HiGHS **7**, Ungarisch gegen HiGHS **8**, Ungarisch mit vertauschten Zeilen **7**, HiGHS mit vertauschten Zeilen **7**",
-                 "Ungarisch gegen HiGHS **9 / 11**, Ungarisch mit vertauschten Zeilen **7 / 13**, HiGHS mit vertauschten Zeilen **7 / 9**",
-                 "Ungarisch gegen HiGHS **17** und **1**; Ungarisch mit vertauschten Zeilen **16** und **0**"):
+    assert (g("Jonker-Volgenant|HiGHS", (8, 3))["plans"], g("Jonker-Volgenant|HiGHS", (8, 99))["plans"]) == (17, 1)
+    assert (g("Jonker-Volgenant|Jonker-Volgenant, Zeilen vertauscht", (8, 3))["plans"], g("Jonker-Volgenant|Jonker-Volgenant, Zeilen vertauscht", (8, 99))["plans"]) == (16, 0)
+    for text in ("Aufzählung gegen Jonker-Volgenant **7**, Aufzählung gegen HiGHS **7**, Jonker-Volgenant gegen HiGHS **8**, Jonker-Volgenant mit vertauschten Zeilen **7**, HiGHS mit vertauschten Zeilen **7**",
+                 "Jonker-Volgenant gegen HiGHS **9 / 11**, Jonker-Volgenant mit vertauschten Zeilen **7 / 13**, HiGHS mit vertauschten Zeilen **7 / 9**",
+                 "Jonker-Volgenant gegen HiGHS **17** und **1**; Jonker-Volgenant mit vertauschten Zeilen **16** und **0**"):
         _claim(text)
 
 
@@ -147,11 +147,11 @@ def test_preset_claims():
     s = _a(SOLVERS)
     rows = {row["method"]: row for row in ev.solver_rows(s.inst, 2)}
     assert {row["sum_a"] for row in rows.values()} == {17} and len({tuple(int(x) for x in row["plan"]) for row in rows.values()}) == 4
-    assert (rows["Aufzählung (erster Plan)"]["sum_b"], rows["Ungarische Methode"]["sum_b"], rows["HiGHS"]["sum_b"]) == (41, 42, 31)
-    _claim("Summe A **17**, vier verschiedene Pläne mit Summe B **41** (Aufzählung), **42** (Ungarisch), **31** (HiGHS) und einem vierten bei vertauschten Zeilen")
+    assert (rows["Aufzählung (erster Plan)"]["sum_b"], rows["Jonker-Volgenant"]["sum_b"], rows["HiGHS"]["sum_b"]) == (41, 42, 31)
+    _claim("Summe A **17**, vier verschiedene Pläne mit Summe B **41** (Aufzählung), **42** (Jonker-Volgenant), **31** (HiGHS) und einem vierten bei vertauschten Zeilen")
 
     g = _a(BIG)
     rows = {row["method"]: row for row in ev.solver_rows(g.inst, 2)}
     assert {row["sum_a"] for row in rows.values()} == {23} and len({tuple(int(x) for x in row["plan"]) for row in rows.values()}) == 3
-    assert (rows["HiGHS"]["sum_b"], rows["Ungarische Methode"]["sum_b"], rows["HiGHS, Zeilen vertauscht"]["sum_b"]) == (47, 57, 64) and A.check_feasible(rows["HiGHS"]["plan"], 12)
-    _claim("Summe A **23**, drei Pläne mit Summe B **47** (HiGHS), **57** (Ungarisch) und **64** (HiGHS, Zeilen vertauscht)")
+    assert (rows["HiGHS"]["sum_b"], rows["Jonker-Volgenant"]["sum_b"], rows["HiGHS, Zeilen vertauscht"]["sum_b"]) == (47, 57, 64) and A.check_feasible(rows["HiGHS"]["plan"], 12)
+    _claim("Summe A **23**, drei Pläne mit Summe B **47** (HiGHS), **57** (Jonker-Volgenant) und **64** (HiGHS, Zeilen vertauscht)")

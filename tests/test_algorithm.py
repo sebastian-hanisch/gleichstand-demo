@@ -97,7 +97,7 @@ def test_solver_rows_for_the_hand_example_choose_a_plan_in_the_sum_optimal_set(h
     rows = ev.solver_rows(hand, 0)
     o = A.objectives(hand.arrays(), 3)
     opt = {tuple(int(x) for x in A.all_plans(3)[k]) for k in A.opt_set(o["sum"])}
-    assert [r["method"] for r in rows][:3] == ["Aufzählung (erster Plan)", "Ungarische Methode", "HiGHS"] and len(rows) == 5
+    assert [r["method"] for r in rows][:3] == ["Aufzählung (erster Plan)", "Jonker-Volgenant", "HiGHS"] and len(rows) == 5
     for r in rows:
         assert tuple(int(x) for x in r["plan"]) in opt and r["sum_a"] == 6 and A.check_feasible(r["plan"], 3)
 

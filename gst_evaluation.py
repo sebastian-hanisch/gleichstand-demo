@@ -108,7 +108,7 @@ def relabel_check(a: Analysis, objective: str, relabel_seed: int, rule_seed: int
 
 
 def solver_rows(inst: Instance, perm_seed: int) -> list[dict]:
-    """Die Summe von A mit Aufzählung (n <= 8, erster Plan), Ungarischer Methode und HiGHS, und mit vertauschter Zeilenreihenfolge; dazu die Summe von B."""
+    """Die Summe von A mit Aufzählung (n <= 8, erster Plan), Jonker-Volgenant (SciPy) und HiGHS, und mit vertauschter Zeilenreihenfolge; dazu die Summe von B."""
     n = inst.n
     A_, B_ = inst.arrays()[0], inst.arrays()[1]
     cost = A_.astype(float)
@@ -123,8 +123,8 @@ def solver_rows(inst: Instance, perm_seed: int) -> list[dict]:
     if n <= C.ENUM_MAX:
         o = A.objectives([A_, B_, B_], n)
         methods.append(("Aufzählung (erster Plan)", A.all_plans(n)[int(A.opt_set(o["sum"])[0])].astype(int)))
-    methods += [("Ungarische Methode", A.lap_plan(cost)), ("HiGHS", A.highs_plan(cost)),
-                ("Ungarische Methode, Zeilen vertauscht", back(A.lap_plan(cost[r]))), ("HiGHS, Zeilen vertauscht", back(A.highs_plan(cost[r])))]
+    methods += [("Jonker-Volgenant", A.lap_plan(cost)), ("HiGHS", A.highs_plan(cost)),
+                ("Jonker-Volgenant, Zeilen vertauscht", back(A.lap_plan(cost[r]))), ("HiGHS, Zeilen vertauscht", back(A.highs_plan(cost[r])))]
     return [{"method": name, "plan": plan, "sum_a": A.plan_sum(A_, plan), "sum_b": A.plan_sum(B_, plan)} for name, plan in methods]
 
 
@@ -196,7 +196,7 @@ def relabel_sweep(n: int = C.SWEEP_N, ks=(3, 9, 99), seeds=C.SWEEP_SEEDS, count:
     return out
 
 
-SOLVER_COMPARISONS = ("Aufzählung|Ungarisch", "Aufzählung|HiGHS", "Ungarisch|HiGHS", "Ungarisch|Ungarisch, Zeilen vertauscht", "HiGHS|HiGHS, Zeilen vertauscht")
+SOLVER_COMPARISONS = ("Aufzählung|Jonker-Volgenant", "Aufzählung|HiGHS", "Jonker-Volgenant|HiGHS", "Jonker-Volgenant|Jonker-Volgenant, Zeilen vertauscht", "HiGHS|HiGHS, Zeilen vertauscht")
 
 
 def solver_sweep(cases=C.SOLVER_CASES, seeds=C.SWEEP_SEEDS) -> dict:
@@ -209,11 +209,10 @@ def solver_sweep(cases=C.SOLVER_CASES, seeds=C.SWEEP_SEEDS) -> dict:
             rows = {r["method"]: r for r in solver_rows(inst, s)}
             for name in SOLVER_COMPARISONS:
                 a_name, b_name = name.split("|")
-                a_key = {"Aufzählung": "Aufzählung (erster Plan)", "Ungarisch": "Ungarische Methode", "HiGHS": "HiGHS"}[a_name]
-                b_key = {"Ungarisch": "Ungarische Methode", "HiGHS": "HiGHS", "Ungarisch, Zeilen vertauscht": "Ungarische Methode, Zeilen vertauscht", "HiGHS, Zeilen vertauscht": "HiGHS, Zeilen vertauscht"}[b_name]
+                a_key = {"Aufzählung": "Aufzählung (erster Plan)"}.get(a_name, a_name)
                 if a_key not in rows:
                     continue
-                p1, p2 = rows[a_key], rows[b_key]
+                p1, p2 = rows[a_key], rows[b_name]
                 diff[name][0] += not np.array_equal(p1["plan"], p2["plan"])
                 diff[name][1] += p1["sum_b"] != p2["sum_b"]
         for name in SOLVER_COMPARISONS:
@@ -288,9 +287,10 @@ def verdict_solvers(rows: list[dict]) -> tuple[str, str]:
     sums_a = {r["sum_a"] for r in rows}
     sums_b = {r["sum_b"] for r in rows}
     if len(plans) == 1:
-        return "info", "Alle Wege wählen **denselben Plan**: hier ist die Optimalmenge der Summe wahrscheinlich eindeutig."
+        return "info", "Alle Wege wählen **denselben Plan**. Das belegt nicht, dass nur ein Plan optimal ist: die Wege können bei Gleichstand auch denselben treffen."
     kind = "warning" if len(sums_b) > 1 else "info"
-    return kind, (f"Die Wege wählen **{len(plans)} verschiedene Pläne**, alle mit derselben Summe A ({value_text(next(iter(sums_a)))}) und {len(sums_b)} verschiedenen Summen B "
+    sum_b_phrase = "derselben Summe B" if len(sums_b) == 1 else f"{len(sums_b)} verschiedenen Summen B"
+    return kind, (f"Die Wege wählen **{len(plans)} verschiedene Pläne**, alle mit derselben Summe A ({value_text(next(iter(sums_a)))}) und {sum_b_phrase} "
                   f"({', '.join(value_text(v) for v in sorted(sums_b))}): das Ziel kann sie nicht unterscheiden, der Löser und die Reihenfolge entscheiden.")
 
 

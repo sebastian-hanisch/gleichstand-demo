@@ -103,7 +103,7 @@ with st.expander("So funktioniert der Vergleich der Regeln", expanded=True):
     st.markdown(
         """
 1. **Die Optimalmenge** eines Ziels sind alle Pläne mit dem kleinsten Wert. Hat sie mehr als einen Plan, entscheidet das Ziel allein nicht.
-2. **Fünf Regeln** wählen daraus einen Plan: der **erste Plan** (kleinster Index in der Reihenfolge der Aufzählung), der **letzte**, ein **Zufall** mit Seed, der mit der **kleinsten Nebenkennzahl** (bei Summe und Quadratsumme das Maximum, beim Maximum die Summe) und die **volle Kette** (Ziel, dann Maximum, Summe, Quadratsumme, C-Summe, Leximax).
+2. **Fünf Regeln** wählen daraus einen Plan: der **erste Plan** (kleinster Index in der Reihenfolge der Aufzählung), der **letzte**, ein **Zufall** mit Seed, der mit der **kleinsten Nebenkennzahl** (bei der Summe das Maximum, bei Quadratsumme und Maximum die Summe) und die **volle Kette** (Ziel, dann Maximum, Summe, Quadratsumme, C-Summe, Leximax).
 3. **Kennzahlen** eines Plans sind Summe A, Maximum A, Summe B und Summe C. Sie ändern sich nicht, wenn man Personen und Aufgaben umnummeriert; der gewählte *Plan* schon. Eine Regel ist nur dann gut, wenn ihre Kennzahlen es nicht tun.
 4. **„Erster Plan“ ist keine Regel des Problems**, sondern eine Folge der Nummerierung. Das zeigt das Umnummerieren: derselbe Sachverhalt, andere Nummern, anderes Ergebnis.
         """
@@ -222,7 +222,7 @@ else:
 st.markdown("---")
 
 st.subheader("🔬 Die Löser")
-st.caption("Die Summe der Belastungen A, gelöst mit Aufzählung, Ungarischer Methode und HiGHS, und mit vertauschter Zeilenreihenfolge. Alle Wege finden das Optimum; welchen der gleich guten Pläne sie nennen, ist nirgends festgelegt.")
+st.caption("Die Summe der Belastungen A, gelöst mit Aufzählung, dem Jonker-Volgenant-Verfahren aus SciPy und HiGHS, und mit vertauschter Zeilenreihenfolge. Alle Wege finden das Optimum; welchen der gleich guten Pläne sie nennen, ist nirgends festgelegt.")
 srows = _solvers(settings)
 rows_md = ["| Weg | Summe A | Summe B | Plan |", "|---|---|---|---|"]
 for r in srows:
@@ -267,7 +267,7 @@ st.markdown(
 | **Summenkriterien einer Zuordnung, drei unabhängige Matrizen** | Bei Nebenbedingungen, Wechselwirkungen oder abhängigen Kriterien sehen Optimalmengen anders aus; Stück 1 bis 4 zeigen andere Kriterien an derselben Zuordnung | Stück 1 (Dasselbe Problem, drei Ziele), Stück 3 (Zwei Kriterien) |
 | **Ganze Zahlen 1 bis K oder reell** | Gerundete Dezimalzahlen haben Gleichstände, die in float64 nicht exakt sind: das ist Stück 4 | Stück 4 (Lexikographisch) |
 | **Gleichheit heißt: gleiche Kennzahlen** | Verschiedene Pläne mit denselben Kennzahlen bleiben möglich; die Demo weist sie aus, die Wahl unter ihnen ist dann folgenlos für diese Kennzahlen, aber nicht für andere | – |
-| **Die Löser in einer Version** | Gemessen sind die Ungarische Methode und HiGHS aus scipy in der benutzten Version; andere Löser oder Versionen können bei Gleichstand andere Pläne wählen | Dokumentation des Lösers |
+| **Die Löser in einer Version** | Gemessen sind das Jonker-Volgenant-Verfahren (`linear_sum_assignment`) und HiGHS aus SciPy in der benutzten Version; andere Löser oder Versionen können bei Gleichstand andere Pläne wählen | Dokumentation des Lösers |
 | **n = 8 aufgezählt, Löser bis n = 12** | Optimalmengen und Ketten gibt es nur bis n = 8; darüber nur der Löservergleich | – |
 | **Der Zufall ist ein Seed** | Die Zufallsregel ist reproduzierbar, aber sie wählt aus einer Liste, deren Reihenfolge die Nummerierung bestimmt: auch sie ändert sich beim Umnummerieren | – |
 """
@@ -278,15 +278,15 @@ st.markdown("---")
 with st.expander("📐 Mathematische Formulierung"):
     st.markdown(
         r"""
-**Problem.** Gegeben $n$ Personen, $n$ Aufgaben und drei Belastungen $a_{ij}, b_{ij}, c_{ij}$. Ein Plan ist eine Permutation $\pi$; die Belastungen $b_i = a_{i,\pi(i)}$ von A, daraus $\Sigma(\pi) = \sum_i b_i$, $Q(\pi) = \sum_i b_i^2$, $M(\pi) = \max_i b_i$; die Summen $B(\pi)$ und $C(\pi)$ der anderen Matrizen.
+**Problem.** Gegeben $n$ Personen, $n$ Aufgaben und drei Belastungen $a_{ij}, b_{ij}, c_{ij}$. Ein Plan ist eine Permutation $\pi$; die Belastungen $x_i = a_{i,\pi(i)}$ von A, daraus $\Sigma(\pi) = \sum_i x_i$, $Q(\pi) = \sum_i x_i^2$, $M(\pi) = \max_i x_i$; die Summen $B(\pi)$ und $C(\pi)$ der anderen Matrizen.
 
-**Optimalmenge.** Für ein Ziel $f \in \{\Sigma, Q, M\}$ ist $O_f = \{\pi : f(\pi) = \min_{\pi'} f(\pi')\}$. Ein **Gleichstand** liegt vor, wenn $|O_f| \ge 2$. Beim Maximum bestimmt ein einziger Eintrag $\max_i b_i$ den Wert: alle Pläne, die diesen Eintrag nicht überschreiten, sind gleich gut; bei Summen müssen mehrere Einträge zusammen denselben Wert ergeben, das passiert erst bei groben Werten.
+**Optimalmenge.** Für ein Ziel $f \in \{\Sigma, Q, M\}$ ist $O_f = \{\pi : f(\pi) = \min_{\pi'} f(\pi')\}$. Ein **Gleichstand** liegt vor, wenn $|O_f| \ge 2$. Beim Maximum bestimmt ein einziger Eintrag $\max_i x_i$ den Wert: alle Pläne, die diesen Eintrag nicht überschreiten, sind gleich gut; bei Summen müssen mehrere Einträge zusammen denselben Wert ergeben, das passiert erst bei groben Werten.
 
 **Kette.** Ebene $k$ wählt aus der Menge der Ebene $k-1$ die Pläne mit kleinstem Wert des $k$-ten Kennwerts; Reihenfolge: das gewählte Ziel, dann Maximum, Summe, Quadratsumme, $C(\pi)$, Leximax (den absteigend sortierten Belastungsvektor lexikographisch minimieren), ohne Wiederholung.
 
-**Regeln.** „Erster Plan“ ist $\min O_f$ in der Reihenfolge von `itertools.permutations`; sie hängt von der Nummerierung ab: Sind $P, Q$ Permutationsmatrizen und $a' = P a Q$, so ist die Optimalmenge für $a'$ die entsprechend umbenannte Menge, der „erste“ Plan aber nicht der umbenannte erste Plan. Die **Kennzahlen** $(\Sigma, M, B, C)$ eines Plans sind invariant.
+**Regeln.** „Erster Plan“ ist $\min O_f$ in der Reihenfolge von `itertools.permutations`; sie hängt von der Nummerierung ab: Sind $U, V$ Permutationsmatrizen und $a' = U a V$, so ist die Optimalmenge für $a'$ die entsprechend umbenannte Menge, der „erste“ Plan aber nicht der umbenannte erste Plan. Die **Kennzahlen** $(\Sigma, M, B, C)$ eines Plans sind invariant.
 
-**Literatur.** NumPy-Dokumentation: `argmin`/`argmax` geben bei mehreren gleichen Extremen das erste Vorkommen zurück; Python: `sorted` ist stabil; SciPy: `linear_sum_assignment` (modifiziertes Jonker-Volgenant, Crouse 2016) und `milp` (HiGHS) sagen nichts darüber, welches von mehreren Optima zurückkommt (alles in der Dokumentation gelesen). Diese Demo übernimmt keine Zahl daraus; alle Zahlen sind Messungen an den Instanzfamilien der Demo.
+**Literatur.** NumPy-Dokumentation: `argmin`/`argmax` geben bei mehreren gleichen Extremen das erste Vorkommen zurück; Python: `sorted` ist stabil; SciPy: `linear_sum_assignment` (laut SciPy-Dokumentation ein abgewandeltes Jonker-Volgenant-Verfahren, dort mit Crouse 2016 belegt) und `milp` (HiGHS) sagen nichts darüber, welches von mehreren Optima zurückkommt (alles in der Dokumentation gelesen). Diese Demo übernimmt keine Zahl daraus; alle Zahlen sind Messungen an den Instanzfamilien der Demo.
         """
     )
 

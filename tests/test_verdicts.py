@@ -68,6 +68,12 @@ def test_solver_verdict_counts_plans_and_sums_of_b():
     assert kind == "warning" and "**3 verschiedene Pläne**" in text and "(47, 57, 64)" in text
 
 
+def test_solver_verdict_names_a_single_sum_of_b_in_the_singular():
+    rows = [{"plan": [0, 1], "sum_a": 3, "sum_b": 5}, {"plan": [1, 0], "sum_a": 3, "sum_b": 5}]
+    kind, text = ev.verdict_solvers(rows)
+    assert kind == "info" and "und derselben Summe B (5)" in text and "1 verschiedenen" not in text
+
+
 def test_sweep_verdicts_carry_the_phase_zero_numbers():
     ties = ev.ties_sweep()
     assert [ties[("sum", k)]["ties"] for k in C.SWEEP_KS] == [19, 13, 2, 0, 0] and [ties[("sq", k)]["ties"] for k in C.SWEEP_KS] == [19, 7, 0, 0, 0]

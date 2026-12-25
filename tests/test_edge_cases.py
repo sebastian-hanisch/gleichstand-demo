@@ -50,7 +50,7 @@ def test_n_above_the_enumeration_limit_is_not_enumerated_but_still_compares_solv
         a = ev.analyse(ev.Settings(n, 1, 2))
         assert a.mode == "large" and a.o is None
         rows = ev.solver_rows(a.inst, 2)
-        assert [r["method"] for r in rows][0] == "Ungarische Methode" and len(rows) == 4
+        assert [r["method"] for r in rows][0] == "Jonker-Volgenant" and len(rows) == 4
         assert all(A.check_feasible(r["plan"], n) for r in rows) and len({r["sum_a"] for r in rows}) == 1
 
 

@@ -15,7 +15,7 @@ Gegeben Belastungen `a[i][j]`, `b[i][j]`, `c[i][j]` (Zeile Person, Spalte Aufgab
 
 ## Methodik
 
-Fünf Instanzfamilien mit drei unabhängigen Matrizen: **ganze Zahlen 1 bis K** mit K = 3, 9, 99, 999 (je gröber, desto mehr Gleichstände) und **reell gleichverteilt 0 bis 100**. Bis n = 8 werden alle Pläne aufgezählt (bis 40 320, exakt in ganzen Zahlen); darüber vergleicht die App nur Löser. Die Löser sind die Aufzählung (erster Summen-optimaler Plan), die Ungarische Methode (`scipy.optimize.linear_sum_assignment`) und HiGHS (`scipy.optimize.milp`, Voreinstellungen), je mit vertauschter Zeilenreihenfolge der Eingabe (der gewählte Plan wird danach auf die ursprüngliche Nummerierung zurückgerechnet). Die App zeigt: die Optimalmenge je Zielart, die Streuung der Nebenkennzahl darin, alle fünf Regeln nebeneinander, die Kette Ebene für Ebene, das Umnummerieren und die Löser. Zählungen über 20 feste Instanzen liegen hinter Schaltern. Verdikte entstehen live aus der Rechnung, jede Zahl im Text kommt aus dem Ergebnis.
+Fünf Instanzfamilien mit drei unabhängigen Matrizen: **ganze Zahlen 1 bis K** mit K = 3, 9, 99, 999 (je gröber, desto mehr Gleichstände) und **reell gleichverteilt 0 bis 100**. Bis n = 8 werden alle Pläne aufgezählt (bis 40 320, exakt in ganzen Zahlen); darüber vergleicht die App nur Löser. Die Löser sind die Aufzählung (erster Summen-optimaler Plan), das Jonker-Volgenant-Verfahren aus SciPy (`scipy.optimize.linear_sum_assignment`, dort als abgewandelte Fassung beschrieben) und HiGHS (`scipy.optimize.milp`, Voreinstellungen), je mit vertauschter Zeilenreihenfolge der Eingabe (der gewählte Plan wird danach auf die ursprüngliche Nummerierung zurückgerechnet). Die App zeigt: die Optimalmenge je Zielart, die Streuung der Nebenkennzahl darin, alle fünf Regeln nebeneinander, die Kette Ebene für Ebene, das Umnummerieren und die Löser. Zählungen über 20 feste Instanzen liegen hinter Schaltern. Verdikte entstehen live aus der Rechnung, jede Zahl im Text kommt aus dem Ergebnis.
 
 ## Befunde (gemessen, keine Behauptungen)
 
@@ -29,24 +29,24 @@ Alle Zahlen stammen aus den Auswertungsfunktionen der App und sind in `tests/tes
 | Wie stark streut die Summe unter den Maximum-optimalen Plänen? | K = 9: Spanne über null in **19** von 19, Median **38,5 %**, Maximum **57,1 %**; K = 99: **16** von 16, Median **19,7 %**, Maximum **80,7 %**; K = 3 nur in **9** von 20 (Maximum **77,8 %**) |
 | Reicht „dann die Summe“? Instanzen mit genau einem Plan nach Maximum / + Summe / + Quadratsumme / + C / + Leximax (von 20) | K = 3: **0 / 1 / 1 / 12 / 12**; K = 9: **1 / 10 / 13 / 20 / 20**; K = 99: **4 / 18 / 20 / 20 / 20**; K = 999: **5 / 20 / 20 / 20 / 20** (mittlere Optimalmenge nach dem Maximum **533,5 / 17,9 / 8,1 / 5,7**) |
 | Ändert Umnummerieren die Kennzahlen des gewählten Plans? Instanzen von 20, je acht Umnummerierungen, K = 3 / 9 / 99 | Summe, erster Plan: **19 / 13 / 2**; Maximum, erster Plan: **20 / 19 / 16**; Maximum, kleinste Nebenkennzahl: **19 / 10 / 2**; Maximum, volle Kette: **7 / 0 / 0** |
-| Wählen die Löser verschiedene Pläne? Instanzen von 20 mit anderem Plan, K = 9, n = 8 | Aufzählung gegen Ungarisch **7**, Aufzählung gegen HiGHS **7**, Ungarisch gegen HiGHS **8**, Ungarisch mit vertauschten Zeilen **7**, HiGHS mit vertauschten Zeilen **7**; jedes Mal mit anderer Summe B |
-| dasselbe bei n = 10 / n = 12 | Ungarisch gegen HiGHS **9 / 11**, Ungarisch mit vertauschten Zeilen **7 / 13**, HiGHS mit vertauschten Zeilen **7 / 9** |
-| dasselbe bei K = 3 und K = 99, n = 8 | Ungarisch gegen HiGHS **17** und **1**; Ungarisch mit vertauschten Zeilen **16** und **0** |
+| Wählen die Löser verschiedene Pläne? Instanzen von 20 mit anderem Plan, K = 9, n = 8 | Aufzählung gegen Jonker-Volgenant **7**, Aufzählung gegen HiGHS **7**, Jonker-Volgenant gegen HiGHS **8**, Jonker-Volgenant mit vertauschten Zeilen **7**, HiGHS mit vertauschten Zeilen **7**; jedes Mal mit anderer Summe B |
+| dasselbe bei n = 10 / n = 12 | Jonker-Volgenant gegen HiGHS **9 / 11**, Jonker-Volgenant mit vertauschten Zeilen **7 / 13**, HiGHS mit vertauschten Zeilen **7 / 9** |
+| dasselbe bei K = 3 und K = 99, n = 8 | Jonker-Volgenant gegen HiGHS **17** und **1**; Jonker-Volgenant mit vertauschten Zeilen **16** und **0** |
 | Preset „Maximum: viele gleich gute Pläne“ (n = 8, K = 9, Seed 0) | **37** Pläne von 40 320, die Summe reicht von **22** bis **35** (**59,1 %**); Kette **37 / 1 / 1 / 1 / 1**; die fünf Regeln liefern **4** Kennzahlensätze: der erste Plan hat Summe A **30**, die volle Kette **22**; **2** von 4 festen Regeln ändern sich beim Umnummerieren |
 | Preset „Kleinstes Beispiel“ (n = 3, K = 3, Seed 22) | **3** gleich gute Pläne von 6, Summe **4** bis **5** (**25,0 %**), Kette **3 / 2 / 2 / 1 / 1**, eindeutig erst nach der C-Summe |
 | Preset „Reell: die Summe hat keinen Gleichstand“ (Seed 5) | Summe: **ein** bester Plan; Maximum: **2**, Summe **89,3** bis **101,0** (**13,1 %**); alle Löser wählen denselben Plan |
 | Preset „Reell, aber das Maximum hat Gleichstand“ (Seed 2) | **7** Pläne, Summe **179,2** bis **231,6** (**29,2 %**) |
 | Preset „Die Kette bleibt uneindeutig“ (K = 3, Seed 3) | Kette **18 / 18 / 18 / 3 / 3**: es bleiben **3** Pläne mit verschiedenen Kennzahlen; bei der Summe als Ziel **18** Pläne, die Löser wählen **4** verschiedene mit Summe B **14**, **15**, **16** |
 | Preset „Umnummerieren ändert das Ergebnis“ (Seed 10) | Kette **11 / 3 / 3 / 1 / 1**; **3** von 4 festen Regeln ändern sich, die volle Kette nicht |
-| Preset „Löser wählen verschieden“ (Seed 2) | Summe A **17**, vier verschiedene Pläne mit Summe B **41** (Aufzählung), **42** (Ungarisch), **31** (HiGHS) und einem vierten bei vertauschten Zeilen |
-| Preset „Löser bei n = 12“ (Seed 2) | Summe A **23**, drei Pläne mit Summe B **47** (HiGHS), **57** (Ungarisch) und **64** (HiGHS, Zeilen vertauscht) |
+| Preset „Löser wählen verschieden“ (Seed 2) | Summe A **17**, vier verschiedene Pläne mit Summe B **41** (Aufzählung), **42** (Jonker-Volgenant), **31** (HiGHS) und einem vierten bei vertauschten Zeilen |
+| Preset „Löser bei n = 12“ (Seed 2) | Summe A **23**, drei Pläne mit Summe B **47** (HiGHS), **57** (Jonker-Volgenant) und **64** (HiGHS, Zeilen vertauscht) |
 
 **Korrektur der Planungshypothese:** Vor der Messung stand „nach dem Maximum entscheidet die Summe“. Das stimmt nur teilweise: bei ganzen Zahlen 1 bis 9 ist der Plan nach „Maximum, dann Summe“ nur in **10** von 20 Instanzen eindeutig, und erst mit der C-Summe in der Kette in allen **20** (der Leximax ändert hier nichts). Außerdem ist „erster Plan“ kein Merkmal des Problems, sondern der Nummerierung: dieselbe Instanz, umnummeriert, liefert andere Kennzahlen. Die Dokumentation sagt zu Gleichständen: NumPy `argmin`/`argmax` liefern „das erste Vorkommen“; Pythons `sorted` ist stabil; die Dokumentation von `scipy.optimize.linear_sum_assignment` und `scipy.optimize.milp` äußert sich nicht dazu, welche von mehreren gleich guten Lösungen zurückkommt.
 
 ## Ehrliche Grenzen
 
 - **Fünf Familien, n = 8 bis 12:** Wie oft Gleichstände vorkommen und wie stark das Ergebnis streut, hängt an Granularität und Größe; echte Daten können sich anders verhalten (gerundete Messwerte haben mehr Gleichstände als reelle).
-- **Zwei Löser, eine Version:** Die Löser-Zahlen sind Messwerte der Ungarischen Methode (scipy) und von HiGHS über `scipy.optimize.milp` mit Voreinstellungen in der benutzten Version; andere Löser und andere Versionen können anders wählen.
+- **Zwei Löser, eine Version:** Die Löser-Zahlen sind Messwerte des Jonker-Volgenant-Verfahrens (SciPy) und von HiGHS über `scipy.optimize.milp` mit Voreinstellungen in der benutzten Version; andere Löser und andere Versionen können anders wählen.
 - **Die Aufzählung ist nur eine Regel:** Der „erste Plan“ ist der kleinste Index in der Reihenfolge von `itertools.permutations`. Eine andere Reihenfolge wählt anders.
 - **Reell heißt nicht gleichstandsfrei:** Beim Maximum entstehen Gleichstände auch bei reellen Werten; bei der Summe und der Quadratsumme praktisch nicht.
 - **Die Kette ist eine Entscheidung:** Die Reihenfolge Maximum, Summe, Quadratsumme, C-Summe, Leximax ist eine Wahl der Demo, nicht die richtige.
@@ -54,7 +54,7 @@ Alle Zahlen stammen aus den Auswertungsfunktionen der App und sind in `tests/tes
 
 ## Verifikation
 
-Insgesamt 410 Tests (`pytest tests/`), alle grün (ein parametrisierter Eigenschaftstest überspringt sich selbst, wenn die Kette einer Instanz mit verschiedenen Kennzahlen endet).
+Insgesamt 411 Tests (`pytest tests/`), alle grün (ein parametrisierter Eigenschaftstest überspringt sich selbst, wenn die Kette einer Instanz mit verschiedenen Kennzahlen endet).
 
 - **Kern:** Handbeispiel (n = 3, sechs Pläne) von Hand: Kennzahlen aller sechs Pläne, Optimalmengen, Kette 4 / 2 / 2 / 1 / 1, alle Regeln, Spanne 6 bis 8, Umnummerieren; Optimalmengen, Regeln, Kette, Spanne, Umnummerierung und Löserwahl gegen reines Python (itertools, Tupelvergleich, ohne numpy im Referenzweg).
 - **Eigenschaften:** die Optimalmenge ist nie leer und hält genau das Minimum; jede Kettenebene ist Teilmenge der vorigen und minimal; jede Regel wählt einen Plan der Optimalmenge; die Größen der Optimalmengen und die Kennzahlen aller Pläne bleiben beim Umnummerieren; die volle Kette ändert ihre Kennzahlen beim Umnummerieren nicht, wenn ihr Rest gleiche Kennzahlen hat; Determinismus.
@@ -74,7 +74,7 @@ Insgesamt 410 Tests (`pytest tests/`), alle grün (ein parametrisierter Eigensch
 | `app.py` | Streamlit-App |
 | `requirements-dev.txt` | Laufzeit plus pytest |
 | `requirements.txt` | Laufzeit-Bibliotheken (ungepinnt) |
-| `gst_algorithm.py` | Kern: Aufzählung, Kennzahlen, Optimalmenge, Kette, Regeln, Spanne, Ungarische Methode, HiGHS |
+| `gst_algorithm.py` | Kern: Aufzählung, Kennzahlen, Optimalmenge, Kette, Regeln, Spanne, Jonker-Volgenant (SciPy), HiGHS |
 | `gst_constants.py` | Regler-Grenzen, feste Annahmen, Farben, Presets |
 | `gst_evaluation.py` | Experimente, Sweeps, Verdikte |
 | `gst_layout.py` | Fester Kopf (Stylesheet) |

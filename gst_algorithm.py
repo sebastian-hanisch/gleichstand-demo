@@ -6,8 +6,8 @@ Drei Matrizen A (Kosten), B (Zeit), C (Wünsche), Summenkriterien. Zielarten auf
   * `chain_sets`: Optimalmenge nach jeder Ebene der Kette (Ziel, dann Maximum, Summe, Quadratsumme, C-Summe, Leximax, ohne Wiederholung).
   * `pick`: der gewählte Plan nach einer Regel: erster Plan der Aufzählung, letzter, Zufall mit Seed, kleinste Nebenkennzahl, volle Kette.
   * `values`: die Kennzahlen (Summe A, Maximum A, Summe B, Summe C) eines Plans; sie ändern sich nicht, wenn man Personen und Aufgaben umnummeriert.
-  * `lap_plan`, `highs_plan`: die Summe über die Ungarische Methode und über HiGHS (scipy.optimize.milp, Voreinstellungen).
-Quelle: Aufzählung (`all_plans`, `burdens`, `check_feasible`), Ungarische Methode und HiGHS-Aufruf stammen aus Stück 1 bis 4 der Linie (zielvergleich-demo,
+  * `lap_plan`, `highs_plan`: die Summe über das Jonker-Volgenant-Verfahren (scipy.optimize.linear_sum_assignment) und über HiGHS (scipy.optimize.milp, Voreinstellungen).
+Quelle: Aufzählung (`all_plans`, `burdens`, `check_feasible`), Zuordnungslöser und HiGHS-Aufruf stammen aus Stück 1 bis 4 der Linie (zielvergleich-demo,
 preis-der-fairness-demo, zwei-kriterien-demo, lexikographisch-demo); neu sind Optimalmengen, Kette, Regeln, Spanne und der Vergleich unter Umnummerieren.
 Gleichstandsregeln (sichtbar, siehe README): „erster Plan“ heißt der kleinste Index in der Reihenfolge von `itertools.permutations`; das ist eine Folge der
 Nummerierung und kein Merkmal des Problems.
@@ -114,7 +114,7 @@ def spread(o: dict, objective: str, idx: np.ndarray) -> tuple[float, float, floa
 
 
 def lap_plan(cost: np.ndarray) -> np.ndarray:
-    """Ungarische Methode (scipy.optimize.linear_sum_assignment) auf der Kostenmatrix."""
+    """Jonker-Volgenant-Verfahren (scipy.optimize.linear_sum_assignment) auf der Kostenmatrix."""
     rows, cols = linear_sum_assignment(cost)
     plan = np.empty(cost.shape[0], dtype=int)
     plan[rows] = cols

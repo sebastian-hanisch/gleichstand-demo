@@ -75,13 +75,13 @@ def test_relabel_preset_changes_first_but_not_the_chain():
 def test_solver_preset_shows_four_different_plans_and_the_documented_sums_of_b():
     a = _a(SOLVERS)
     rows = {r["method"]: r for r in ev.solver_rows(a.inst, 2)}
-    assert [rows[m]["sum_b"] for m in ("Aufzählung (erster Plan)", "Ungarische Methode", "HiGHS")] == [41, 42, 31]
+    assert [rows[m]["sum_b"] for m in ("Aufzählung (erster Plan)", "Jonker-Volgenant", "HiGHS")] == [41, 42, 31]
     assert {r["sum_a"] for r in rows.values()} == {17} and len({tuple(int(x) for x in r["plan"]) for r in rows.values()}) == 4
 
 
 def test_big_preset_is_not_enumerated_and_three_methods_choose_three_plans():
     a = _a(BIG)
     rows = {r["method"]: r for r in ev.solver_rows(a.inst, 2)}
-    assert a.mode == "large" and rows["Ungarische Methode"]["sum_b"] == 57 and rows["HiGHS"]["sum_b"] == 47 and rows["HiGHS, Zeilen vertauscht"]["sum_b"] == 64
+    assert a.mode == "large" and rows["Jonker-Volgenant"]["sum_b"] == 57 and rows["HiGHS"]["sum_b"] == 47 and rows["HiGHS, Zeilen vertauscht"]["sum_b"] == 64
     assert {r["sum_a"] for r in rows.values()} == {23}
     assert A.check_feasible(rows["HiGHS"]["plan"], 12)

@@ -133,6 +133,6 @@ def test_the_row_permuted_solver_runs_map_back_to_the_original_numbering():
     for n in (6, 9, 12):
         inst = make_instance(n, 1, 3)
         base = {r["method"]: r for r in ev.solver_rows(inst, 3)}
-        for name in ("Ungarische Methode, Zeilen vertauscht", "HiGHS, Zeilen vertauscht"):
+        for name in ("Jonker-Volgenant, Zeilen vertauscht", "HiGHS, Zeilen vertauscht"):
             r = base[name]
-            assert A.check_feasible(r["plan"], n) and r["sum_a"] == base["Ungarische Methode"]["sum_a"]
+            assert A.check_feasible(r["plan"], n) and r["sum_a"] == base["Jonker-Volgenant"]["sum_a"]
