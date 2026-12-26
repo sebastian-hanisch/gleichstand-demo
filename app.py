@@ -99,6 +99,17 @@ Weiter unten: **🔬 Wie viele Pläne sind gleich gut?**, **🔬 Was die Willkü
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gleichstand-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Bei einer Zuordnung übernimmt jede Person genau eine Aufgabe. Das Ziel legt fest, was der beste Wert ist, aber nicht immer, welcher Plan ihn liefert: Manchmal sind mehrere Pläne gleich gut. Das nennt man **Gleichstand**. Dann entscheidet etwas, das niemand beschlossen hat, etwa die Reihenfolge der Namen oder das Rechenprogramm. Für die Betroffenen kann das einen Unterschied machen. Dagegen hilft, vorher festzulegen, welche weiteren Fragen nacheinander entscheiden; auch dann können mehrere Pläne übrig bleiben. Diese Demo zählt, wie oft Gleichstände in zufällig erzeugten Aufgaben vorkommen, und zeigt, was verschiedene Auswahlregeln daraus machen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/gleichstand-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert der Vergleich der Regeln", expanded=True):
     st.markdown(
         """
@@ -276,6 +287,24 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gleichstand-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind $n$ Personen, $n$ Aufgaben und drei Belastungen je Paar aus Person und Aufgabe. Gesucht ist ein Plan, der das gewählte Ziel so klein wie möglich macht; gibt es mehrere, entscheidet eine Auswahlregel.
+
+| Symbol | Bedeutung |
+|---|---|
+| $a_{ij}, b_{ij}, c_{ij}$ | drei Belastungen (Kosten, Zeit, Wünsche), wenn Person $i$ die Aufgabe $j$ übernimmt |
+| $\pi$ | Plan: Person $i$ bekommt Aufgabe $\pi(i)$ |
+| $b_i$ | Belastung der Person $i$ aus der ersten Belastung (nicht die Zeitmatrix $b_{ij}$) |
+| $\Sigma, Q, M$ | Summe, Quadratsumme und Maximum dieser Belastungen |
+| $B(\pi), C(\pi)$ | Summe der Zeiten und Summe der Wünsche |
+| $O_f$ | Optimalmenge: alle Pläne mit dem kleinsten Wert des Ziels $f$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/gleichstand-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Problem.** Gegeben $n$ Personen, $n$ Aufgaben und drei Belastungen $a_{ij}, b_{ij}, c_{ij}$. Ein Plan ist eine Permutation $\pi$; die Belastungen $x_i = a_{i,\pi(i)}$ von A, daraus $\Sigma(\pi) = \sum_i x_i$, $Q(\pi) = \sum_i x_i^2$, $M(\pi) = \max_i x_i$; die Summen $B(\pi)$ und $C(\pi)$ der anderen Matrizen.
